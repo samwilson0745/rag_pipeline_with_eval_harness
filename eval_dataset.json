@@ -1,0 +1,52 @@
+[
+    {
+        "question": "What is the attention mechanism in transformers?",
+        "ground_truth": "The attention mechanism allows each position in a sequence to attend over all positions in the input sequence, computing a weighted sum of values based on query-key similarities.",
+        "relevant_source": "attention_is_all_you_need.pdf"
+    },
+    {
+        "question": "What does BERT stand for?",
+        "ground_truth": "BERT stands for Bidirectional Encoder Representations from Transformers.",
+        "relevant_source": "bert.pdf"
+    },
+    {
+        "question": "What is the key difference between BERT and previous language models?",
+        "ground_truth": "BERT is deeply bidirectional, meaning it reads text in both directions simultaneously, unlike previous models that read text left-to-right or combined left-to-right and right-to-left training.",
+        "relevant_source": "bert.pdf"
+    },
+    {
+        "question": "What is RAG in the context of NLP?",
+        "ground_truth": "RAG stands for Retrieval Augmented Generation, a method that combines parametric memory of a pre-trained language model with non-parametric memory through retrieval from a document index.",
+        "relevant_source": "rag_paper.pdf"
+    },
+    {
+        "question": "What are the two sub-layers in each encoder layer of a transformer?",
+        "ground_truth": "Each encoder layer has a multi-head self-attention mechanism and a position-wise fully connected feed-forward network.",
+        "relevant_source": "attention_is_all_you_need.pdf"
+    },
+    {
+        "question": "What tasks was BERT pre-trained on?",
+        "ground_truth": "BERT was pre-trained on masked language modeling and next sentence prediction tasks.",
+        "relevant_source": "bert.pdf"
+    },
+    {
+        "question": "What is positional encoding in transformers?",
+        "ground_truth": "Positional encoding adds information about the position of tokens in the sequence since the transformer has no recurrence or convolution. It uses sine and cosine functions of different frequencies.",
+        "relevant_source": "attention_is_all_you_need.pdf"
+    },
+    {
+        "question": "How does RAG combine retrieval with generation?",
+        "ground_truth": "RAG retrieves relevant documents using a dense retriever and passes them as context to a seq2seq generator, combining non-parametric knowledge from documents with parametric knowledge of the language model.",
+        "relevant_source": "rag_paper.pdf"
+    },
+    {
+        "question": "What is multi-head attention?",
+        "ground_truth": "Multi-head attention runs the attention function in parallel across multiple representation subspaces, allowing the model to jointly attend to information from different positions and subspaces.",
+        "relevant_source": "attention_is_all_you_need.pdf"
+    },
+    {
+        "question": "What is the role of the feed-forward network in a transformer?",
+        "ground_truth": "The feed-forward network applies two linear transformations with a ReLU activation in between, applied to each position separately and identically.",
+        "relevant_source": "attention_is_all_you_need.pdf"
+    }
+]
