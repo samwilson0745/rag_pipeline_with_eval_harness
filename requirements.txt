@@ -12,3 +12,4 @@ uvicorn
 python-dotenv
 pydantic
 datasets
+aiofiles

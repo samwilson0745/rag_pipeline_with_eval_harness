@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAG Pipeline — Arxiv Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f0f0f;
+            color: #e5e5e5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #222;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        header span {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            max-width: 760px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .message.user .bubble {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #e5e5e5;
+            width: fit-content;
+            margin-left: auto;
+        }
+
+        .message.assistant .bubble {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #d4d4d4;
+        }
+
+        .sources {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .source-tag {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #1a2a1a;
+            color: #4ade80;
+            border: 1px solid #2a3a2a;
+        }
+
+        .meta {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #555;
+        }
+
+        .thinking {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .thinking span {
+            width: 6px;
+            height: 6px;
+            background: #444;
+            border-radius: 50%;
+            animation: bounce 1.2s infinite;
+        }
+
+        .thinking span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .thinking span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0);
+                background: #444;
+            }
+
+            40% {
+                transform: translateY(-6px);
+                background: #888;
+            }
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #444;
+            max-width: 760px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+        }
+
+        .empty-state h2 {
+            font-size: 20px;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .suggestion {
+            font-size: 12px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #222;
+            background: #141414;
+            color: #888;
+            cursor: pointer;
+            transition: border-color 0.15s, color 0.15s;
+        }
+
+        .suggestion:hover {
+            border-color: #444;
+            color: #ccc;
+        }
+
+        footer {
+            padding: 16px 24px;
+            border-top: 1px solid #222;
+        }
+
+        .input-row {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        textarea {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 14px;
+            color: #e5e5e5;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            line-height: 1.5;
+            max-height: 120px;
+            transition: border-color 0.15s;
+        }
+
+        textarea:focus {
+            border-color: #444;
+        }
+
+        textarea::placeholder {
+            color: #555;
+        }
+
+        button#send {
+            background: #22c55e;
+            border: none;
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+        button#send:hover {
+            background: #16a34a;
+        }
+
+        button#send:disabled {
+            background: #1a3a1a;
+            cursor: not-allowed;
+        }
+
+        button#send svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+
+        .hyde-toggle {
+            max-width: 760px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .hyde-toggle input {
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .hyde-toggle label {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="dot"></div>
+        <h1>Arxiv RAG</h1>
+        <span>Attention • BERT • RAG paper</span>
+    </header>
+
+    <div id="chat">
+        <div class="empty-state" id="empty">
+            <h2>Ask anything about the papers</h2>
+            <p>Powered by hybrid retrieval + HyDE query rewriting.<br />Every answer is grounded in the source
+                documents.</p>
+            <div class="suggestions">
+                <div class="suggestion" onclick="ask(this.innerText)">What is the attention mechanism?</div>
+                <div class="suggestion" onclick="ask(this.innerText)">How does BERT handle bidirectional context?</div>
+                <div class="suggestion" onclick="ask(this.innerText)">How does RAG combine retrieval with generation?
+                </div>
+                <div class="suggestion" onclick="ask(this.innerText)">What is positional encoding?</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="hyde-toggle">
+            <input type="checkbox" id="hyde" checked />
+            <label for="hyde">HyDE query rewriting</label>
+        </div>
+        <div class="input-row">
+            <textarea id="input" rows="1" placeholder="Ask a question about the papers..." onkeydown="handleKey(event)"
+                oninput="autoResize(this)"></textarea>
+            <button id="send" onclick="sendMessage()">
+                <svg viewBox="0 0 24 24">
+                    <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" />
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const chat = document.getElementById('chat');
+        const input = document.getElementById('input');
+        const sendBtn = document.getElementById('send');
+        const empty = document.getElementById('empty');
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function ask(text) {
+            input.value = text;
+            sendMessage();
+        }
+
+        function addMessage(role, content) {
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            div.innerHTML = `<div class="bubble">${content}</div>`;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+            return div;
+        }
+
+        function showThinking() {
+            const div = document.createElement('div');
+            div.className = 'message assistant';
+            div.id = 'thinking';
+            div.innerHTML = `<div class="bubble"><div class="thinking"><span></span><span></span><span></span></div></div>`;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function removeThinking() {
+            const t = document.getElementById('thinking');
+            if (t) t.remove();
+        }
+
+        async function sendMessage() {
+            const question = input.value.trim();
+            if (!question) return;
+
+            empty.style.display = 'none';
+            input.value = '';
+            input.style.height = 'auto';
+            sendBtn.disabled = true;
+
+            addMessage('user', question);
+            showThinking();
+
+            const useHyde = document.getElementById('hyde').checked;
+
+            try {
+                const res = await fetch('/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, use_hyde: useHyde })
+                });
+
+                const data = await res.json();
+                removeThinking();
+
+                const sourceTags = data.sources
+                    .map(s => `<span class="source-tag">${s}</span>`)
+                    .join('');
+
+                const div = document.createElement('div');
+                div.className = 'message assistant';
+                div.innerHTML = `
+        <div class="bubble">
+          ${data.answer.replace(/\n/g, '<br/>')}
+          <div class="sources">${sourceTags}</div>
+          <div class="meta">${data.chunks_used} chunks · ${(data.latency_ms / 1000).toFixed(1)}s</div>
+        </div>`;
+                chat.appendChild(div);
+                chat.scrollTop = chat.scrollHeight;
+
+            } catch (err) {
+                removeThinking();
+                addMessage('assistant', 'Something went wrong. Is the API running?');
+            }
+
+            sendBtn.disabled = false;
+            input.focus();
+        }
+    </script>
+</body>
+
+</html>

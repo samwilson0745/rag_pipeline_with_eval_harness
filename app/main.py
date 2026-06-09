@@ -7,6 +7,16 @@ from app.core.generator import generate_answer
 
 app = FastAPI(title="RAG Pipeline", version="1.0")
 
+
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+@app.get("/")
+def root():
+    return FileResponse("app/static/index.html")
+
 class QueryRequest(BaseModel):
     question: str
     use_hyde: bool = True
